@@ -86,7 +86,7 @@ Rediseño completo del sitio, reestructurado desde cero:
 
 Verificado con `npm run lint` y `npm run build` sin errores.
 
-### v4 — Menú horizontal, tarjetas y versión móvil (actual)
+### v4 — Menú horizontal, tarjetas y versión móvil
 
 Nuevo rediseño del layout para aprovechar mejor el espacio y mejorar la legibilidad:
 
@@ -96,5 +96,18 @@ Nuevo rediseño del layout para aprovechar mejor el espacio y mejorar la legibil
 - **Foto**: circular y más pequeña, con anillo del color de acento de la paleta.
 - **Paletas**: se mantienen las 5 (Stark por defecto) y se corrigió el contraste de la sección de contacto en Tesseract y Wakanda.
 - **Móvil**: hero compacto (foto junto al estado), botones a todo el ancho, franja de tecnologías deslizable y botón de paleta redondo.
+
+Verificado con `npm run lint` y `npm run build` sin errores.
+
+### v5 — Rediseño panel de control (actual)
+
+Nuevo rediseño completo de la página principal, en las mismas tecnologías del proyecto (Next.js, React, TypeScript y Tailwind CSS):
+
+- **Estilo**: panel de control técnico — fondo gris azulado, tipografía sans en mayúsculas con el apellido en contorno, acento naranja industrial, etiquetas mono y barra de progreso de lectura.
+- **Tema claro / oscuro**: respeta el tema del sistema y se cambia con el botón "Tema" del encabezado.
+- **Hero**: retrato más pequeño (290px) con degradado de transparencia solo en la parte inferior, datos clave (2 títulos, 5 casos, 3 plantas intervenidas, trayectoria desde 2020) y franja móvil con el stack.
+- **Casos de estudio anonimizados**: sin nombres de empresas clientes ni localidades; filtro por tipo de proyecto (automatización y control, SCADA y HMI, optimización) y detalle desplegable por caso.
+- **Reloj en vivo** de Santiago (SCL) en el encabezado.
+- **Foto**: el retrato nuevo va incrustado en `lib/portrait.ts` (base64) hasta guardarlo como `public/eduardo.jpg` y apuntar `PORTRAIT_SRC` a esa ruta.
 
 Verificado con `npm run lint` y `npm run build` sin errores.

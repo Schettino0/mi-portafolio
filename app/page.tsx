@@ -2,189 +2,552 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { PORTRAIT_SRC } from "@/lib/portrait";
 
-const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
-const formatClock = (d: Date) => `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+type CaseType = "control" | "scada" | "optimizacion";
+type Filter = "all" | CaseType;
 
-type Project = { number: string; area: string; title: string; client: string; summary: string; tags: string[]; details: string[] };
+type CaseItem = {
+  number: string;
+  type: CaseType;
+  title: string;
+  area: string;
+  summary: string;
+  details: string[];
+  tags: string[];
+};
 
-const projects: Project[] = [
-  { number: "01", area: "Automatización industrial", title: "Integración de Molino y Despiedrador", client: "Planta de Café de Nestlé · Graneros", summary: "Integración de sistemas de molienda y despiedrado bajo plataforma ArchestrA e InTouch para optimización operativa.", tags: ["ArchestrA", "InTouch", "Neat 7"], details: ["Programación de lógica Neat 7 para control automático/manual.", "Desarrollo de HMI basado en P&ID para monitoreo en tiempo real.", "Implementación de interlocks de seguridad para equipos vibradores."] },
-  { number: "02", area: "Infraestructura SCADA", title: "Migración Servidores SCADA", client: "Planta Cereales y Café · Nestlé", summary: "Actualización integral de la plataforma de supervisión industrial a la versión AVEVA System Platform 2023 R2.", tags: ["AVEVA 2023", "InBatch", "Historian"], details: ["Virtualización de sistemas de gestión de producción InBatch.", "Validación de integridad de base de datos e históricos.", "Configuración de reportes mediante Batch Management Reporting."] },
-  { number: "03", area: "Control de procesos", title: "Tratamiento CHE", client: "Planta Cereales · Área de Hidrólisis · Nestlé", summary: "Integración de instrumentación y desarrollo de algoritmos para el cálculo de residencia de producto.", tags: ["LOGIX 5000", "IO-Link", "Aveva", "System Platform"], details: ["Integración de sensores de temperatura y presión mediante protocolo IO-Link.", "Creación de objetos en Galaxy para monitoreo de variables críticas.", "Implementación de lógica para cálculo dinámico de tiempo de residencia."] },
-  { number: "04", area: "Optimización", title: "Tiempos Perdidos", client: "Agrosuper · Lo Miranda", summary: "Mejora del sistema de control de rutas y gestión de cambio de dieta para minimizar tiempos muertos en Línea 5.", tags: ["Logix 5000", "Rockwell", "Ignition Automation"], details: ["Lógica de borrado y carga de OT para cámaras de enfriador.", "Automatización del direccionamiento basado en tablas de ingredientes.", "Sistema de registro automático de razones de detención (PopUp)."] },
-  { number: "05", area: "Sistemas batch", title: "HMI MasterChef", client: "Purina · Teno", summary: "Desarrollo de interfaz avanzada para el control de dosificación y supervisión de unidades de proceso por lotes.", tags: ["MasterChef", "Batch Control", "HMI Design"], details: ["Gestión dinámica de recetas y control de agenda de producción.", "Monitoreo de precisión con algoritmos de control de tolerancia.", "Visualización de unidades mediante diagramas de secuencia interactivos."] },
+const cases: CaseItem[] = [
+  {
+    number: "01",
+    type: "control",
+    title: "Integración de línea de molienda",
+    area: "Automatización industrial · Planta de alimentos",
+    summary:
+      "Integración de equipos de molienda y separación a la plataforma de supervisión de la planta, para una operación más segura y ordenada de la línea.",
+    details: [
+      "Programación de lógica de control para operación automática y manual.",
+      "Desarrollo de pantallas HMI basadas en diagramas de proceso para monitoreo en tiempo real.",
+      "Implementación de enclavamientos de seguridad para equipos auxiliares.",
+    ],
+    tags: ["Plataforma SCADA", "HMI", "Control de procesos"],
+  },
+  {
+    number: "02",
+    type: "scada",
+    title: "Migración de servidores SCADA",
+    area: "Infraestructura SCADA · Planta de alimentos",
+    summary:
+      "Actualización integral de la plataforma de supervisión industrial a su versión más reciente, sin interrumpir la continuidad operativa.",
+    details: [
+      "Virtualización de los sistemas de gestión de producción por lotes.",
+      "Validación de integridad de bases de datos e históricos.",
+      "Configuración de reportes de producción por lotes.",
+    ],
+    tags: ["SCADA", "Virtualización", "Históricos"],
+  },
+  {
+    number: "03",
+    type: "control",
+    title: "Control de proceso de tratamiento",
+    area: "Control de procesos · Planta de alimentos",
+    summary:
+      "Integración de instrumentación y desarrollo de algoritmos para el cálculo de tiempos de proceso del producto.",
+    details: [
+      "Integración de sensores de temperatura y presión mediante protocolo industrial.",
+      "Creación de objetos de supervisión para monitoreo de variables críticas.",
+      "Implementación de lógica para cálculo dinámico de tiempo de residencia.",
+    ],
+    tags: ["PLC", "IO-Link", "Plataforma SCADA"],
+  },
+  {
+    number: "04",
+    type: "optimizacion",
+    title: "Reducción de tiempos perdidos",
+    area: "Optimización · Planta de alimentos",
+    summary:
+      "Mejora del sistema de control de rutas y de la gestión de cambios de receta, para minimizar los tiempos muertos en una línea de producción.",
+    details: [
+      "Lógica de gestión de órdenes de trabajo para equipos de enfriamiento.",
+      "Automatización del direccionamiento basado en tablas de ingredientes.",
+      "Sistema de registro automático de motivos de detención.",
+    ],
+    tags: ["PLC", "Control de rutas", "Registro de detenciones"],
+  },
+  {
+    number: "05",
+    type: "scada",
+    title: "Interfaz HMI para producción por lotes",
+    area: "Sistemas batch · Planta de alimentos",
+    summary:
+      "Desarrollo de interfaz avanzada para el control de dosificación y supervisión de unidades de proceso por lotes.",
+    details: [
+      "Gestión dinámica de recetas y control de agenda de producción.",
+      "Monitoreo de precisión con algoritmos de control de tolerancia.",
+      "Visualización de unidades mediante diagramas de secuencia interactivos.",
+    ],
+    tags: ["Sistemas batch", "Control de recetas", "Diseño HMI"],
+  },
 ];
 
-const themes = [
-  { id: "editorial", name: "Editorial", note: "Original", colors: ["#f2f0e9", "#142a37", "#d7f157"] },
-  { id: "midnight", name: "Midnight", note: "Dark mode", colors: ["#07131d", "#86b5ff", "#b5f855"] },
-  { id: "stark", name: "Stark", note: "Rojo + oro", colors: ["#f6eee4", "#a82524", "#f6c344"] },
-  { id: "tesseract", name: "Tesseract", note: "Azul cósmico", colors: ["#07142d", "#708fff", "#27d9eb"] },
-  { id: "wakanda", name: "Wakanda", note: "Violeta eléctrico", colors: ["#170d28", "#b573e3", "#e190ff"] },
+const filters: { id: Filter; label: string }[] = [
+  { id: "all", label: "Todos · 5" },
+  { id: "control", label: "Automatización y control · 2" },
+  { id: "scada", label: "SCADA y HMI · 2" },
+  { id: "optimizacion", label: "Optimización · 1" },
+];
+
+const stack = [
+  "Allen-Bradley",
+  "Studio 5000",
+  "AVEVA System Platform",
+  "FactoryTalk View",
+  "Siemens TIA Portal",
+  "Ignition",
+  "React JS",
 ];
 
 const navItems = [
-  { id: "inicio", label: "Inicio" },
-  { id: "experiencia", label: "Experiencia" },
-  { id: "formacion", label: "Formación" },
-  { id: "proyectos", label: "Proyectos" },
-  { id: "contacto", label: "Contacto" },
+  { id: "trayectoria", num: "01", label: "Trayectoria" },
+  { id: "casos", num: "02", label: "Casos" },
+  { id: "formacion", num: "03", label: "Formación" },
+  { id: "contacto", num: "04", label: "Contacto" },
 ];
 
-const stack = ["Allen-Bradley", "Studio 5000", "AVEVA System Platform", "FactoryTalk View", "Siemens TIA Portal", "Ignition", "React JS"];
-
-const Arrow = () => <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
-const Dot = () => <span className="signal-dot" aria-hidden="true" />;
-
 export default function Home() {
-  const [openProject, setOpenProject] = useState<string | null>(null);
-  const [contactOpen, setContactOpen] = useState(false);
-  const [theme, setTheme] = useState("stark");
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  const [systemDark, setSystemDark] = useState(false);
+  const [clock, setClock] = useState("SCL --:--");
+  const [progress, setProgress] = useState(0);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [openCases, setOpenCases] = useState<Set<string>>(new Set(["01"]));
+
   useEffect(() => {
-    const update = () => setNow(new Date());
-    const kick = setTimeout(update, 0);
-    const id = setInterval(update, 1000 * 30);
-    return () => { clearTimeout(kick); clearInterval(id); };
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const kick = setTimeout(() => setSystemDark(mq.matches), 0);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => {
+      clearTimeout(kick);
+      mq.removeEventListener("change", onChange);
+    };
   }, []);
 
-  return <main data-theme={theme}>
-    <header className="nav">
-      <div className="nav-inner">
-        <a className="monogram" href="#inicio" aria-label="Ir al inicio">ES<span>.</span></a>
-        <nav aria-label="Navegación principal" className={menuOpen ? "is-open" : ""}>
-          {navItems.map((item, index) => <a href={`#${item.id}`} key={item.id} onClick={() => setMenuOpen(false)}><small>0{index + 1}</small>{item.label}</a>)}
-        </nav>
-        <div className="nav-status"><Dot /><span>Contacto abierto</span>{now && <span className="nav-clock">{formatClock(now)}</span>}</div>
-        <button className="nav-toggle" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}><span /><span /><span /></button>
-      </div>
-    </header>
+  useEffect(() => {
+    if (theme) document.documentElement.setAttribute("data-theme", theme);
+    else document.documentElement.removeAttribute("data-theme");
+  }, [theme]);
 
-    <section id="inicio" className="hero wrap">
-      <div className="hero-copy">
-        <p className="eyebrow"><span>Ingeniería de proyectos</span> · Automatización & software</p>
-        <h1>Eduardo<br /><em>Schettino</em></h1>
-        <div className="hero-intro">
-          <p>Perfil construido en dos etapas: Ingeniería en Automatización y Robótica, luego Ingeniería en Computación e Informática.</p>
-          <p>Enfocado en el aprendizaje continuo y la integración de tecnologías industriales y de software.</p>
+  useEffect(() => {
+    const tick = () => {
+      try {
+        const t = new Intl.DateTimeFormat("es-CL", {
+          timeZone: "America/Santiago",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setClock(`SCL ${t}`);
+      } catch {
+        /* deja el marcador SCL --:-- */
+      }
+    };
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      setProgress(max > 0 ? (h.scrollTop / max) * 100 : 0);
+    };
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => document.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isDark = theme === "dark" || (theme === null && systemDark);
+  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const toggleCase = (n: string) =>
+    setOpenCases((prev) => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n);
+      else next.add(n);
+      return next;
+    });
+
+  const visibleCases = cases.filter((c) => filter === "all" || c.type === filter);
+
+  return (
+    <>
+      <div id="progress" aria-hidden="true" style={{ width: `${progress}%` }} />
+
+      <header>
+        <div className="header-in">
+          <a className="brand" href="#inicio">
+            ES<em>.</em>
+          </a>
+          <nav aria-label="Secciones">
+            {navItems.map((item) => (
+              <a href={`#${item.id}`} key={item.id}>
+                <b>{item.num}</b>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <span className="clock" title="Hora en Santiago de Chile">
+            {clock}
+          </span>
+          <button
+            id="themeBtn"
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Cambiar entre tema claro y oscuro"
+          >
+            {isDark ? "☀ Claro" : "☾ Oscuro"}
+          </button>
         </div>
-        <div className="hero-actions">
-          <a className="btn btn-solid" href="#proyectos">Explorar proyectos <Arrow /></a>
-          <a className="btn btn-ghost" href="#contacto">Contacto</a>
-        </div>
-      </div>
-      <div className="portrait-wrap">
-        <div className="portrait"><Image src="/IMG_6762.JPEG" alt="Eduardo Schettino" fill priority sizes="320px" /></div>
-        <p className="portrait-note"><Dot /> Abierto a contacto profesional</p>
-      </div>
-    </section>
+      </header>
 
-    <div className="strip" aria-label="Tecnologías">
-      <div className="strip-inner">{stack.map((item) => <span key={item}>{item}</span>)}</div>
-    </div>
-
-    <section id="experiencia" className="block wrap">
-      <SectionHeading number="02" label="Trayectoria" title={<>Experiencia <em>profesional</em></>} />
-      <div className="experience-grid">
-        <Experience company="SCA Ingeniería Ltda." period="Nov 2024 — Presente" role="Ingeniero de Proyectos" logo="/SCA_logo.jpg" description="Participación integral en proyectos de automatización industrial, desde el levantamiento de requerimientos hasta la validación y puesta en marcha." skills={["Programación de equipos Rockwell (PLC Allen-Bradley) en Studio 5000.", "Desarrollo de HMI mediante AVEVA System Platform IDE y FactoryTalk View.", "Ejecución de pruebas de comisionamiento y validación funcional.", "Coordinación técnica, documentación para operación y soporte."]} />
-        <Experience company="SODIMAC S.A" period="May 2020 — Ago 2023" role="Técnico en Automatización" logo="/sodimac_chile_logo.jpg" description="Colaboración en la implementación de vehículos sin tripulación para movimientos, almacenamiento de productos y logística de envíos a domicilio." skills={["Apoyo en proyectos de robótica SBS y FLR con vehículos autónomos.", "Soporte a dos brazos robóticos ABB y sistema de correas/poleas.", "Verificación de cambios ejecutados por desarrolladores extranjeros.", "Desarrollo de macros en Excel para monitorear KPIs de rendimiento."]} />
-      </div>
-    </section>
-
-    <section id="formacion" className="band">
-      <div className="wrap band-inner">
-        <SectionHeading number="03" label="Base técnica" title={<>Formación & <em>herramientas</em></>} />
-        <div className="education-grid">
-          <div className="edu-col">
-            <p className="block-label">Formación académica</p>
-            <div className="degree"><span>2023 — 2025</span><div><h3>Ing. Computación e Informática</h3><p>Universidad Andrés Bello</p></div></div>
-            <div className="degree"><span>2016 — 2020</span><div><h3>Ing. Automatización y Robótica</h3><p>Universidad Andrés Bello</p></div></div>
-            <p className="block-label">Idiomas</p>
-            <div className="language"><div><span>Español</span><small>Nativo</small></div><i style={{ width: "100%" }} /></div>
-            <div className="language"><div><span>Inglés</span><small>B1 — Técnico</small></div><i style={{ width: "75%" }} /></div>
+      <main id="inicio">
+        {/* HERO */}
+        <div className="hero">
+          <div className="hero-top">
+            <span className="status">
+              <span className="dot" aria-hidden="true" /> Abierto a contacto profesional
+            </span>
+            <span>Ingeniería de proyectos</span>
+            <span>Automatización &amp; software</span>
           </div>
-          <div className="edu-col">
-            <div className="certificate"><Image src="/Aveva_badge.jpg" alt="Certificación AVEVA" width={88} height={88} /><div><p className="block-label">Certificación</p><h3>System Platform Professional</h3><span>AVEVA Certified</span></div></div>
-            <ToolGroup title="PLC / HMI / Control" items={["Siemens TIA Portal", "Allen-Bradley", "Lectura de Planos Eléctricos"]} />
+          <div className="hero-grid">
+            <div>
+              <h1>
+                Eduardo <span className="outline">Schettino</span>
+              </h1>
+              <p className="hero-role">
+                Ingeniero de Automatización{" "}
+                <span style={{ color: "var(--accent)" }}>&amp;</span> Software
+              </p>
+              <p className="hero-desc">
+                Perfil construido en dos etapas: primero{" "}
+                <strong>Ingeniería en Automatización y Robótica</strong>, luego{" "}
+                <strong>Ingeniería en Computación e Informática</strong>. Enfocado en el
+                aprendizaje continuo y en integrar tecnologías industriales y de software —
+                del PLC en planta a la interfaz que lo opera.
+              </p>
+              <div className="hero-ctas">
+                <a className="btn btn-solid" href="#casos">
+                  Ver casos de estudio →
+                </a>
+                <a className="btn btn-ghost" href="#trayectoria">
+                  Trayectoria
+                </a>
+              </div>
+            </div>
+            <figure className="photo-wrap" style={{ margin: 0 }}>
+              <div className="photo-frame">
+                <Image
+                  src={PORTRAIT_SRC}
+                  alt="Retrato de Eduardo Schettino con traje azul y estola universitaria al aire libre"
+                  width={900}
+                  height={1200}
+                  priority
+                />
+              </div>
+            </figure>
           </div>
-          <div className="edu-col">
-            <ToolGroup title="Software Development" items={["React JS", "Backend Essentials", "IBM AI Developer"]} />
-            <ToolGroup title="Plataformas SCADA" items={["AVEVA System Platform", "FactoryTalk View", "OMI"]} />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="proyectos" className="block wrap">
-      <SectionHeading number="04" label="Selección" title={<>Casos de <em>estudio</em></>} />
-      <div className="project-grid">
-        {projects.map((project) => {
-          const open = openProject === project.number;
-          return <article className={`project ${open ? "is-open" : ""}`} key={project.number}>
-            <div className="project-top"><span className="project-number">{project.number}</span><span className="project-area">{project.area}</span></div>
-            <h3>{project.title}</h3>
-            <p className="project-client">{project.client}</p>
-            <p className="project-summary">{project.summary}</p>
-            <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-            <div className="project-more"><div><ul>{project.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div></div>
-            <button className="project-toggle" onClick={() => setOpenProject(open ? null : project.number)} aria-expanded={open}>{open ? "Ocultar detalle" : "Ver detalle"} <span aria-hidden="true">{open ? "−" : "+"}</span></button>
-          </article>;
-        })}
-        <a className="project project-cta" href="#contacto">
-          <span className="project-area">¿Tienes un proyecto?</span>
-          <h3>Conversemos sobre lo próximo</h3>
-          <span className="btn btn-solid">Ir a contacto <Arrow /></span>
-        </a>
-      </div>
-    </section>
-
-    <section id="contacto" className="contact">
-      <div className="wrap contact-inner">
-        <div className="contact-grid">
-          <div>
-            <p className="eyebrow">05 · Contacto</p>
-            <h2>¿Hablamos de<br /><em>lo próximo?</em></h2>
-          </div>
-          <div className="contact-side">
-            <p>¿Tienes un proyecto de automatización, una consulta técnica o alguna idea de colaboración? Aquí están mis datos de contacto.</p>
-            {contactOpen
-              ? <div className="contact-data"><a href="mailto:e_schettino@icloud.com">e_schettino@icloud.com</a><a href="tel:+56988895490">+56 9 8889 5490</a></div>
-              : <button className="btn btn-dark" onClick={() => setContactOpen(true)}>Ver datos de contacto <Arrow /></button>}
+          <div className="readout" aria-label="Datos clave">
+            <div className="stat">
+              <div className="num">02</div>
+              <div className="lbl">Títulos de ingeniería</div>
+            </div>
+            <div className="stat">
+              <div className="num">05</div>
+              <div className="lbl">Casos de estudio</div>
+            </div>
+            <div className="stat">
+              <div className="num">03</div>
+              <div className="lbl">Plantas industriales intervenidas</div>
+            </div>
+            <div className="stat">
+              <div className="num">
+                2020<span>→</span>
+              </div>
+              <div className="lbl">Trayectoria desde</div>
+            </div>
           </div>
         </div>
-        <footer><span>© {new Date().getFullYear()} Eduardo Schettino</span><span>Ingeniería de Proyectos</span></footer>
-      </div>
-    </section>
 
-    <div className={`theme-picker ${themeMenuOpen ? "is-open" : ""}`}>
-      <div id="theme-options" className="theme-options" aria-label="Paletas de color">
-        <p>Paletas / prueba</p>
-        {themes.map((option) => <button key={option.id} className={theme === option.id ? "is-active" : ""} onClick={() => setTheme(option.id)} aria-pressed={theme === option.id}><span className="theme-swatches">{option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}</span><span><b>{option.name}</b><small>{option.note}</small></span><em>{theme === option.id ? "✓" : ""}</em></button>)}
-      </div>
-      <button className="theme-trigger" onClick={() => setThemeMenuOpen((open) => !open)} aria-expanded={themeMenuOpen} aria-controls="theme-options"><span className="theme-trigger-dots"><i /><i /><i /></span><span className="theme-label">Paleta</span></button>
-    </div>
-  </main>;
-}
+        {/* TICKER */}
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((copy) => (
+              <span key={copy}>
+                {stack.map((item) => (
+                  <span key={`${copy}-${item}`}>
+                    {item} <i>◆</i>{" "}
+                  </span>
+                ))}
+                &nbsp;
+              </span>
+            ))}
+          </div>
+        </div>
 
-function SectionHeading({ number, label, title }: { number: string; label: string; title: React.ReactNode }) {
-  return <div className="sec-head"><span className="sec-num" aria-hidden="true">{number}</span><div><p className="eyebrow">{label}</p><h2>{title}</h2></div></div>;
-}
+        {/* TRAYECTORIA */}
+        <section id="trayectoria">
+          <div className="sec-head">
+            <span className="idx">/ 01</span>
+            <h2>Trayectoria</h2>
+            <p>Experiencia profesional en automatización industrial y robótica.</p>
+          </div>
 
-function ToolGroup({ title, items }: { title: string; items: string[] }) {
-  return <div className="tool-group"><p className="block-label">{title}</p>{items.map((item) => <span key={item}>{item}</span>)}</div>;
-}
+          <article className="job">
+            <div className="job-when">
+              Nov 2024 — Presente<span className="job-now">Actual</span>
+            </div>
+            <div>
+              <h3>SCA Ingeniería Ltda.</h3>
+              <div className="role">Ingeniero de Proyectos</div>
+              <p className="lead">
+                Participación integral en proyectos de automatización industrial, desde el
+                levantamiento de requerimientos hasta la validación y puesta en marcha.
+              </p>
+              <ul>
+                <li>
+                  Programación de equipos Rockwell (<strong>PLC Allen-Bradley</strong>) en
+                  Studio 5000.
+                </li>
+                <li>
+                  Desarrollo de HMI mediante <strong>AVEVA System Platform IDE</strong> y
+                  FactoryTalk View.
+                </li>
+                <li>
+                  Ejecución de pruebas de <strong>comisionamiento</strong> y validación
+                  funcional.
+                </li>
+                <li>Coordinación técnica, documentación para operación y soporte.</li>
+              </ul>
+            </div>
+          </article>
 
-function Experience({ company, period, role, logo, description, skills }: { company: string; period: string; role: string; logo: string; description: string; skills: string[] }) {
-  return <article className="experience">
-    <div className="experience-head">
-      <Image src={logo} alt="" width={52} height={52} />
-      <div><h3>{company}</h3><p>{role}</p></div>
-      <span className="experience-period">{period}</span>
-    </div>
-    <p className="experience-desc">{description}</p>
-    <ul>{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-  </article>;
+          <article className="job">
+            <div className="job-when">May 2020 — Ago 2023</div>
+            <div>
+              <h3>SODIMAC S.A</h3>
+              <div className="role">Técnico en Automatización</div>
+              <p className="lead">
+                Colaboración en la implementación de vehículos sin tripulación para
+                movimientos, almacenamiento de productos y logística de envíos a domicilio.
+              </p>
+              <ul>
+                <li>
+                  Apoyo en proyectos de robótica <strong>SBS y FLR</strong> con vehículos
+                  autónomos.
+                </li>
+                <li>
+                  Soporte a dos <strong>brazos robóticos ABB</strong> y sistema de
+                  correas/poleas.
+                </li>
+                <li>Verificación de cambios ejecutados por desarrolladores extranjeros.</li>
+                <li>
+                  Desarrollo de macros en Excel para monitorear{" "}
+                  <strong>KPIs de rendimiento</strong>.
+                </li>
+              </ul>
+            </div>
+          </article>
+        </section>
+
+        {/* CASOS */}
+        <section id="casos">
+          <div className="sec-head">
+            <span className="idx">/ 02</span>
+            <h2>Casos de estudio</h2>
+            <p>
+              Cinco intervenciones en plantas industriales. Filtra por tipo de proyecto y
+              despliega el detalle.
+            </p>
+          </div>
+
+          <div className="filters" role="group" aria-label="Filtrar casos por tipo de proyecto">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                data-filter={f.id}
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div id="caseList">
+            {visibleCases.map((c) => {
+              const open = openCases.has(c.number);
+              return (
+                <article className={`case${open ? " open" : ""}`} data-type={c.type} key={c.number}>
+                  <button
+                    className="case-head"
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleCase(c.number)}
+                  >
+                    <span className="case-num">{c.number}</span>
+                    <span className="case-title">
+                      {c.title}
+                      <small>{c.area}</small>
+                    </span>
+                    <span className="case-toggle" aria-hidden="true">
+                      {open ? "−" : "+"}
+                    </span>
+                  </button>
+                  <div className="case-body">
+                    <p>{c.summary}</p>
+                    <ul>
+                      {c.details.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                    <div className="tags">
+                      {c.tags.map((t) => (
+                        <span className="tag" key={t}>
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {visibleCases.length === 0 && <p id="noCases">Sin casos para este filtro.</p>}
+        </section>
+
+        {/* FORMACIÓN */}
+        <section id="formacion">
+          <div className="sec-head">
+            <span className="idx">/ 03</span>
+            <h2>Formación &amp; herramientas</h2>
+            <p>Dos ingenierías, una certificación AVEVA y el stack de planta y software.</p>
+          </div>
+
+          <div className="form-grid">
+            <div>
+              <div className="edu">
+                <div className="yrs">2023 — 2025</div>
+                <div>
+                  <h3>Ing. Computación e Informática</h3>
+                  <p>Universidad Andrés Bello</p>
+                </div>
+              </div>
+              <div className="edu">
+                <div className="yrs">2016 — 2020</div>
+                <div>
+                  <h3>Ing. Automatización y Robótica</h3>
+                  <p>Universidad Andrés Bello</p>
+                </div>
+              </div>
+              <div className="lang-row">
+                <div>
+                  <span className="mono">Idioma</span>Español — <strong>Nativo</strong>
+                </div>
+                <div>
+                  <span className="mono">Idioma</span>Inglés — <strong>B1 Técnico</strong>
+                </div>
+              </div>
+              <div className="cert">
+                <Image
+                  src="/Aveva_badge.jpg"
+                  alt="Insignia de certificación AVEVA System Platform Professional"
+                  width={84}
+                  height={84}
+                />
+                <div>
+                  <div className="k">Certificación · AVEVA Certified</div>
+                  <h3>System Platform Professional</h3>
+                  <p>
+                    Certificación profesional en la plataforma de supervisión y control de
+                    AVEVA.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="skills">
+              <div className="skill-group">
+                <h3>
+                  <span>A /</span> PLC · HMI · Control
+                </h3>
+                <div className="chips">
+                  <span className="chip">Siemens TIA Portal</span>
+                  <span className="chip">Allen-Bradley</span>
+                  <span className="chip">Lectura de planos eléctricos</span>
+                </div>
+              </div>
+              <div className="skill-group">
+                <h3>
+                  <span>B /</span> Plataformas SCADA
+                </h3>
+                <div className="chips">
+                  <span className="chip">AVEVA System Platform</span>
+                  <span className="chip">FactoryTalk View</span>
+                  <span className="chip">OMI</span>
+                </div>
+              </div>
+              <div className="skill-group">
+                <h3>
+                  <span>C /</span> Desarrollo de software
+                </h3>
+                <div className="chips">
+                  <span className="chip">React JS</span>
+                  <span className="chip">Backend Essentials</span>
+                  <span className="chip">IBM AI Developer</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACTO */}
+        <section className="contact" id="contacto">
+          <div className="contact-box">
+            <div className="k">/ 04 — Contacto</div>
+            <h2>¿Tienes un proyecto?</h2>
+            <p>
+              Conversemos sobre lo próximo: una migración SCADA, una integración de línea o
+              una HMI que la operación realmente quiera usar.
+            </p>
+            <div className="hero-ctas">
+              <a
+                className="btn btn-solid"
+                href="https://eduardoschettino.cl/"
+                target="_blank"
+                rel="noopener"
+              >
+                Ir al sitio de contacto ↗
+              </a>
+              <a className="btn btn-ghost" href="#casos">
+                Revisar casos primero
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <span>© Eduardo Schettino</span>
+          <span>Automatización · SCADA · Software</span>
+          <span className="sp">
+            <a href="https://eduardoschettino.cl/" target="_blank" rel="noopener">
+              eduardoschettino.cl ↗
+            </a>
+          </span>
+        </footer>
+      </main>
+    </>
+  );
 }
