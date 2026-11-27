@@ -99,15 +99,22 @@ Nuevo rediseño del layout para aprovechar mejor el espacio y mejorar la legibil
 
 Verificado con `npm run lint` y `npm run build` sin errores.
 
-### v5 — Rediseño panel de control (actual)
+### v5 — Rediseño panel de control
 
 Nuevo rediseño completo de la página principal, en las mismas tecnologías del proyecto (Next.js, React, TypeScript y Tailwind CSS):
 
 - **Estilo**: panel de control técnico — fondo gris azulado, tipografía sans en mayúsculas con el apellido en contorno, acento naranja industrial, etiquetas mono y barra de progreso de lectura.
-- **Tema claro / oscuro**: respeta el tema del sistema y se cambia con el botón "Tema" del encabezado.
 - **Hero**: retrato más pequeño (290px) con degradado de transparencia solo en la parte inferior, datos clave (2 títulos, 5 casos, 3 plantas intervenidas, trayectoria desde 2020) y franja móvil con el stack.
 - **Casos de estudio anonimizados**: sin nombres de empresas clientes ni localidades; filtro por tipo de proyecto (automatización y control, SCADA y HMI, optimización) y detalle desplegable por caso.
 - **Reloj en vivo** de Santiago (SCL) en el encabezado.
 - **Foto**: el retrato nuevo va incrustado en `lib/portrait.ts` (base64) hasta guardarlo como `public/eduardo.jpg` y apuntar `PORTRAIT_SRC` a esa ruta.
+
+Verificado con `npm run lint` y `npm run build` sin errores.
+
+### v5.1 — Solo tema claro + mejoras móvil (actual)
+
+- **Contacto**: el botón ya no redirige al mismo sitio; ahora dice "Ver datos de contacto" y muestra en la página el correo (con botón para copiarlo), el teléfono y la ubicación en Santiago.
+- **Solo tema claro**: se eliminó el modo oscuro y el botón de cambio de tema; la página queda siempre en tema claro, también para quienes tengan el sistema en oscuro.
+- **Móvil mejorado**: botones de acción a ancho completo, navegación del encabezado más legible (sin números, con desplazamiento horizontal), foto del hero más pequeña (230px), estadísticas en rejilla limpia, objetivos táctiles de 44px y menos espacio vertical entre secciones.
 
 Verificado con `npm run lint` y `npm run build` sin errores.

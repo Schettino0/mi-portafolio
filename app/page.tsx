@@ -115,28 +115,22 @@ const navItems = [
 ];
 
 export default function Home() {
-  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
-  const [systemDark, setSystemDark] = useState(false);
   const [clock, setClock] = useState("SCL --:--");
   const [progress, setProgress] = useState(0);
   const [filter, setFilter] = useState<Filter>("all");
   const [openCases, setOpenCases] = useState<Set<string>>(new Set(["01"]));
+  const [contactOpen, setContactOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const kick = setTimeout(() => setSystemDark(mq.matches), 0);
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => {
-      clearTimeout(kick);
-      mq.removeEventListener("change", onChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (theme) document.documentElement.setAttribute("data-theme", theme);
-    else document.documentElement.removeAttribute("data-theme");
-  }, [theme]);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("e_schettino@icloud.com");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* sin acceso al portapapeles, el correo queda visible para copiarlo a mano */
+    }
+  };
 
   useEffect(() => {
     const tick = () => {
@@ -168,8 +162,6 @@ export default function Home() {
     return () => document.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isDark = theme === "dark" || (theme === null && systemDark);
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
   const toggleCase = (n: string) =>
     setOpenCases((prev) => {
       const next = new Set(prev);
@@ -200,14 +192,6 @@ export default function Home() {
           <span className="clock" title="Hora en Santiago de Chile">
             {clock}
           </span>
-          <button
-            id="themeBtn"
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Cambiar entre tema claro y oscuro"
-          >
-            {isDark ? "☀ Claro" : "☾ Oscuro"}
-          </button>
         </div>
       </header>
 
@@ -523,18 +507,37 @@ export default function Home() {
               una HMI que la operación realmente quiera usar.
             </p>
             <div className="hero-ctas">
-              <a
+              <button
                 className="btn btn-solid"
-                href="https://eduardoschettino.cl/"
-                target="_blank"
-                rel="noopener"
+                type="button"
+                onClick={() => setContactOpen((open) => !open)}
+                aria-expanded={contactOpen}
               >
-                Ir al sitio de contacto ↗
-              </a>
+                {contactOpen ? "Ocultar datos de contacto" : "Ver datos de contacto →"}
+              </button>
               <a className="btn btn-ghost" href="#casos">
                 Revisar casos primero
               </a>
             </div>
+            {contactOpen && (
+              <div className="contact-data">
+                <div className="contact-row">
+                  <span className="k">Correo</span>
+                  <a href="mailto:e_schettino@icloud.com">e_schettino@icloud.com</a>
+                  <button className="copy-btn" type="button" onClick={copyEmail}>
+                    {copied ? "Copiado ✓" : "Copiar"}
+                  </button>
+                </div>
+                <div className="contact-row">
+                  <span className="k">Teléfono</span>
+                  <a href="tel:+56988895490">+56 9 8889 5490</a>
+                </div>
+                <div className="contact-row">
+                  <span className="k">Ubicación</span>
+                  <span>Santiago, Chile</span>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
